@@ -1,0 +1,12 @@
+com/enterprise/banking/BankingPlatformIntegrationTest.class
+com/enterprise/banking/util/UtilityUnitTest.class
+com/enterprise/banking/service/FraudDetectionServiceUnitTest.class
+com/enterprise/banking/service/InterestServiceUnitTest.class
+com/enterprise/banking/service/SecurityServiceUnitTest.class
+com/enterprise/banking/service/TransactionServiceUnitTest.class
+com/enterprise/banking/util/UtilityUnitTest$AccountNumberTests.class
+com/enterprise/banking/service/LedgerServiceUnitTest.class
+com/enterprise/banking/util/UtilityUnitTest$JwtTests.class
+com/enterprise/banking/service/AccountServiceUnitTest.class
+com/enterprise/banking/util/UtilityUnitTest$IbanTests.class
+com/enterprise/banking/util/UtilityUnitTest$TotpTests.class
