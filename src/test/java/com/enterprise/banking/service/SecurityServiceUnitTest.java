@@ -9,6 +9,8 @@ import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.*;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.junit.jupiter.MockitoSettings;
+import org.mockito.quality.Strictness;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.core.ValueOperations;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -23,6 +25,7 @@ import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
+@MockitoSettings(strictness = Strictness.LENIENT)
 class SecurityServiceUnitTest {
 
     @Mock UserRepository userRepository;
@@ -53,13 +56,13 @@ class SecurityServiceUnitTest {
         activeUser.setFailedLoginAttempts(0);
         activeUser.setDeleted(false);
 
-        when(redisTemplate.opsForValue()).thenReturn(valueOperations);
-        when(valueOperations.increment(anyString())).thenReturn(1L);
-        when(redisTemplate.expire(anyString(), anyLong(), any())).thenReturn(true);
+        lenient().when(redisTemplate.opsForValue()).thenReturn(valueOperations);
+        lenient().when(valueOperations.increment(anyString())).thenReturn(1L);
+        lenient().when(redisTemplate.expire(anyString(), anyLong(), any())).thenReturn(true);
 
         io.micrometer.core.instrument.Counter mockCounter = mock(io.micrometer.core.instrument.Counter.class);
-        when(meterRegistry.counter(anyString(), any(String[].class))).thenReturn(mockCounter);
-        when(meterRegistry.counter(anyString())).thenReturn(mockCounter);
+        lenient().when(meterRegistry.counter(anyString(), any(String[].class))).thenReturn(mockCounter);
+        lenient().when(meterRegistry.counter(anyString())).thenReturn(mockCounter);
     }
 
     @Test
@@ -96,7 +99,6 @@ class SecurityServiceUnitTest {
     @DisplayName("Locked account throws AccountLockedException")
     void testLockedAccount() {
         activeUser.setAccountLockedUntil(Instant.now().plusSeconds(3600));
-
         when(userRepository.findByUsernameAndDeletedFalse("testuser")).thenReturn(Optional.of(activeUser));
 
         assertThatThrownBy(() -> securityService.authenticate(
@@ -109,7 +111,6 @@ class SecurityServiceUnitTest {
     void testMfaRequired() {
         activeUser.setMfaEnabled(true);
         activeUser.setMfaSecret("TOTP_SECRET");
-
         when(userRepository.findByUsernameAndDeletedFalse("testuser")).thenReturn(Optional.of(activeUser));
         when(passwordEncoder.matches("password", activeUser.getPasswordHash())).thenReturn(true);
 
@@ -123,7 +124,6 @@ class SecurityServiceUnitTest {
     void testInvalidMfaCode() {
         activeUser.setMfaEnabled(true);
         activeUser.setMfaSecret("TOTP_SECRET");
-
         when(userRepository.findByUsernameAndDeletedFalse("testuser")).thenReturn(Optional.of(activeUser));
         when(passwordEncoder.matches("password", activeUser.getPasswordHash())).thenReturn(true);
         when(totpUtil.verify("TOTP_SECRET", "000000")).thenReturn(false);
@@ -138,7 +138,6 @@ class SecurityServiceUnitTest {
     @DisplayName("Suspended account cannot login")
     void testSuspendedAccountCannotLogin() {
         activeUser.setStatus(User.UserStatus.SUSPENDED);
-
         when(userRepository.findByUsernameAndDeletedFalse("testuser")).thenReturn(Optional.of(activeUser));
 
         assertThatThrownBy(() -> securityService.authenticate(

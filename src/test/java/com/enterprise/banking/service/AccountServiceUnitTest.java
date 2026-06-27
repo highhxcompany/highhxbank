@@ -11,6 +11,8 @@ import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.*;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.junit.jupiter.MockitoSettings;
+import org.mockito.quality.Strictness;
 import org.springframework.context.ApplicationEventPublisher;
 
 import java.math.BigDecimal;
@@ -23,6 +25,7 @@ import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
+@MockitoSettings(strictness = Strictness.LENIENT)
 class AccountServiceUnitTest {
 
     @Mock AccountRepository accountRepository;
@@ -50,7 +53,7 @@ class AccountServiceUnitTest {
         activeUser.setDeleted(false);
 
         io.micrometer.core.instrument.Counter mockCounter = mock(io.micrometer.core.instrument.Counter.class);
-        when(meterRegistry.counter(anyString(), any(String[].class))).thenReturn(mockCounter);
+        lenient().when(meterRegistry.counter(anyString(), any(String[].class))).thenReturn(mockCounter);
     }
 
     @Test

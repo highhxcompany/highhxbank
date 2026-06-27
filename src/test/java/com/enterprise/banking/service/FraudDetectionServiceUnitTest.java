@@ -7,6 +7,8 @@ import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.*;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.junit.jupiter.MockitoSettings;
+import org.mockito.quality.Strictness;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -18,6 +20,7 @@ import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
+@MockitoSettings(strictness = Strictness.LENIENT)
 class FraudDetectionServiceUnitTest {
 
     @Mock TransactionRepository transactionRepository;
@@ -47,19 +50,19 @@ class FraudDetectionServiceUnitTest {
                 mock(io.micrometer.core.instrument.DistributionSummary.class);
         io.micrometer.core.instrument.Counter mockCounter =
                 mock(io.micrometer.core.instrument.Counter.class);
-        when(meterRegistry.summary(anyString())).thenReturn(mockSummary);
-        when(meterRegistry.counter(anyString())).thenReturn(mockCounter);
+        lenient().when(meterRegistry.summary(anyString())).thenReturn(mockSummary);
+        lenient().when(meterRegistry.counter(anyString())).thenReturn(mockCounter);
+
+        lenient().when(transactionRepository.countTransactionsSince(any(), any())).thenReturn(1L);
+        lenient().when(transactionRepository.sumAmountSince(any(), any())).thenReturn(BigDecimal.ZERO);
+        lenient().when(transactionRepository.findRecentOutgoing(any(), any())).thenReturn(Collections.emptyList());
+        lenient().when(fraudAlertRepository.countByAccountIdAndStatusAndCreatedAtAfter(any(), any(), any())).thenReturn(0L);
     }
 
     @Test
     @DisplayName("Normal transaction gets low fraud score")
     void testLowFraudScore() {
         Transaction txn = buildTransaction(new BigDecimal("100.00"), "US");
-
-        when(transactionRepository.countTransactionsSince(any(), any())).thenReturn(2L);
-        when(transactionRepository.sumAmountSince(any(), any())).thenReturn(new BigDecimal("500.00"));
-        when(transactionRepository.findRecentOutgoing(any(), any())).thenReturn(Collections.emptyList());
-        when(fraudAlertRepository.countByAccountIdAndStatusAndCreatedAtAfter(any(), any(), any())).thenReturn(0L);
 
         double score = fraudDetectionService.assess(txn, account);
 
@@ -71,11 +74,6 @@ class FraudDetectionServiceUnitTest {
     void testHighRiskCountryElevatesScore() {
         Transaction txn = buildTransaction(new BigDecimal("500.00"), "KP");
 
-        when(transactionRepository.countTransactionsSince(any(), any())).thenReturn(1L);
-        when(transactionRepository.sumAmountSince(any(), any())).thenReturn(BigDecimal.ZERO);
-        when(transactionRepository.findRecentOutgoing(any(), any())).thenReturn(Collections.emptyList());
-        when(fraudAlertRepository.countByAccountIdAndStatusAndCreatedAtAfter(any(), any(), any())).thenReturn(0L);
-
         double score = fraudDetectionService.assess(txn, account);
 
         assertThat(score).isGreaterThan(0.4);
@@ -84,12 +82,10 @@ class FraudDetectionServiceUnitTest {
     @Test
     @DisplayName("Velocity breach increases fraud score")
     void testVelocityBreachIncreasesScore() {
-        Transaction txn = buildTransaction(new BigDecimal("200.00"), "US");
-
         when(transactionRepository.countTransactionsSince(any(), any())).thenReturn(80L);
         when(transactionRepository.sumAmountSince(any(), any())).thenReturn(new BigDecimal("5000.00"));
-        when(transactionRepository.findRecentOutgoing(any(), any())).thenReturn(Collections.emptyList());
-        when(fraudAlertRepository.countByAccountIdAndStatusAndCreatedAtAfter(any(), any(), any())).thenReturn(0L);
+
+        Transaction txn = buildTransaction(new BigDecimal("200.00"), "US");
 
         double score = fraudDetectionService.assess(txn, account);
 

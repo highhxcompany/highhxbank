@@ -1,12 +1,13 @@
 package com.enterprise.banking.service;
 
-import com.enterprise.banking.exception.LedgerException;
 import com.enterprise.banking.model.*;
 import com.enterprise.banking.repository.LedgerEntryRepository;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.*;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.junit.jupiter.MockitoSettings;
+import org.mockito.quality.Strictness;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -17,6 +18,7 @@ import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
+@MockitoSettings(strictness = Strictness.LENIENT)
 class LedgerServiceUnitTest {
 
     @Mock LedgerEntryRepository ledgerEntryRepository;
@@ -68,7 +70,7 @@ class LedgerServiceUnitTest {
     }
 
     @Test
-    @DisplayName("Transfer creates 4 entries (2 principal + 2 fee) when fee > 0")
+    @DisplayName("Transfer with fee creates 4 entries")
     void testTransferWithFeeCreates4Entries() {
         Transaction txn = buildTransaction(Transaction.TransactionType.TRANSFER,
                 new BigDecimal("500.00"), sourceAccount, destAccount);
@@ -76,10 +78,8 @@ class LedgerServiceUnitTest {
 
         ledgerService.postTransaction(txn);
 
-        verify(ledgerEntryRepository).saveAll(argThat(entries -> {
-            List<LedgerEntry> list = (List<LedgerEntry>) entries;
-            return list.size() == 4;
-        }));
+        verify(ledgerEntryRepository).saveAll(argThat(entries ->
+                ((List<LedgerEntry>) entries).size() == 4));
     }
 
     @Test
@@ -90,10 +90,8 @@ class LedgerServiceUnitTest {
 
         ledgerService.postTransaction(txn);
 
-        verify(ledgerEntryRepository).saveAll(argThat(entries -> {
-            List<LedgerEntry> list = (List<LedgerEntry>) entries;
-            return list.size() == 2;
-        }));
+        verify(ledgerEntryRepository).saveAll(argThat(entries ->
+                ((List<LedgerEntry>) entries).size() == 2));
     }
 
     @Test

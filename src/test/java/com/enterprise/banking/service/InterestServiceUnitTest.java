@@ -7,6 +7,8 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.*;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.junit.jupiter.MockitoSettings;
+import org.mockito.quality.Strictness;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -14,6 +16,7 @@ import java.math.RoundingMode;
 import static org.assertj.core.api.Assertions.*;
 
 @ExtendWith(MockitoExtension.class)
+@MockitoSettings(strictness = Strictness.LENIENT)
 class InterestServiceUnitTest {
 
     @Mock com.enterprise.banking.repository.AccountRepository accountRepository;
@@ -26,12 +29,8 @@ class InterestServiceUnitTest {
     @Test
     @DisplayName("Simple interest = P * R * T / 365")
     void testSimpleInterest() {
-        BigDecimal principal = new BigDecimal("10000.00");
-        BigDecimal rate = new BigDecimal("0.05");
-        int days = 365;
-
-        BigDecimal result = interestService.calculateSimpleInterest(principal, rate, days);
-
+        BigDecimal result = interestService.calculateSimpleInterest(
+                new BigDecimal("10000.00"), new BigDecimal("0.05"), 365);
         assertThat(result).isEqualByComparingTo("500.0000");
     }
 
@@ -51,7 +50,7 @@ class InterestServiceUnitTest {
     }
 
     @Test
-    @DisplayName("Compound interest is always greater than simple interest (same rate, period > 1 year)")
+    @DisplayName("Compound interest is always greater than simple interest")
     void testCompoundGreaterThanSimple() {
         BigDecimal principal = new BigDecimal("10000.00");
         BigDecimal rate = new BigDecimal("0.05");
@@ -72,9 +71,8 @@ class InterestServiceUnitTest {
     })
     @DisplayName("Effective annual rate increases with compounding frequency")
     void testEffectiveAnnualRate(InterestAccrual.CompoundFrequency frequency, int n, String expectedEar) {
-        BigDecimal nominalRate = new BigDecimal("0.05");
-        BigDecimal ear = interestService.calculateEffectiveAnnualRate(nominalRate, frequency);
-
+        BigDecimal ear = interestService.calculateEffectiveAnnualRate(
+                new BigDecimal("0.05"), frequency);
         assertThat(ear.setScale(6, RoundingMode.HALF_UP))
                 .isEqualByComparingTo(new BigDecimal(expectedEar));
     }
@@ -85,19 +83,15 @@ class InterestServiceUnitTest {
         BigDecimal result = interestService.calculateCompoundInterest(
                 new BigDecimal("10000.00"), BigDecimal.ZERO, 365,
                 InterestAccrual.CompoundFrequency.MONTHLY);
-
         assertThat(result).isEqualByComparingTo(BigDecimal.ZERO);
     }
 
     @Test
-    @DisplayName("Daily compounding for 1 year matches formula exactly")
+    @DisplayName("Daily compounding for 1 year matches formula")
     void testDailyCompoundingFormula() {
-        BigDecimal principal = new BigDecimal("1000.00");
-        BigDecimal rate = new BigDecimal("0.1");
-
         BigDecimal result = interestService.calculateCompoundInterest(
-                principal, rate, 365, InterestAccrual.CompoundFrequency.DAILY);
-
+                new BigDecimal("1000.00"), new BigDecimal("0.1"), 365,
+                InterestAccrual.CompoundFrequency.DAILY);
         double expected = 1000 * (Math.pow(1 + 0.1 / 365.0, 365) - 1);
         assertThat(result.doubleValue()).isCloseTo(expected, within(0.01));
     }

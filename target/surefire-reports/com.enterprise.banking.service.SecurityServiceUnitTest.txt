@@ -1,8 +1,8 @@
 -------------------------------------------------------------------------------
 Test set: com.enterprise.banking.service.SecurityServiceUnitTest
 -------------------------------------------------------------------------------
-Tests run: 7, Failures: 5, Errors: 2, Skipped: 0, Time elapsed: 0.176 s <<< FAILURE! -- in com.enterprise.banking.service.SecurityServiceUnitTest
-com.enterprise.banking.service.SecurityServiceUnitTest.testWrongPasswordIncrementsAttempts -- Time elapsed: 0.161 s <<< FAILURE!
+Tests run: 7, Failures: 5, Errors: 1, Skipped: 0, Time elapsed: 0.171 s <<< FAILURE! -- in com.enterprise.banking.service.SecurityServiceUnitTest
+com.enterprise.banking.service.SecurityServiceUnitTest.testWrongPasswordIncrementsAttempts -- Time elapsed: 0.151 s <<< FAILURE!
 java.lang.AssertionError: 
 
 Expecting actual throwable to be an instance of:
@@ -10,26 +10,11 @@ Expecting actual throwable to be an instance of:
 but was:
   com.enterprise.banking.exception.RateLimitException: Too many authentication attempts from IP: 127.0.0.1
 	at com.enterprise.banking.service.SecurityService.authenticate(SecurityService.java:56)
-	at com.enterprise.banking.service.SecurityServiceUnitTest.lambda$testWrongPasswordIncrementsAttempts$1(SecurityServiceUnitTest.java:88)
+	at com.enterprise.banking.service.SecurityServiceUnitTest.lambda$testWrongPasswordIncrementsAttempts$1(SecurityServiceUnitTest.java:91)
 	at org.assertj.core.api.ThrowableAssert.catchThrowable(ThrowableAssert.java:63)
 	...(73 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
-	at com.enterprise.banking.service.SecurityServiceUnitTest.testWrongPasswordIncrementsAttempts(SecurityServiceUnitTest.java:90)
+	at com.enterprise.banking.service.SecurityServiceUnitTest.testWrongPasswordIncrementsAttempts(SecurityServiceUnitTest.java:93)
 	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
-	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
-	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
-
-com.enterprise.banking.service.SecurityServiceUnitTest.testRefreshTokenReuseTriggersRevocation -- Time elapsed: 0.004 s <<< ERROR!
-org.mockito.exceptions.misusing.UnnecessaryStubbingException: 
-
-Unnecessary stubbings detected.
-Clean & maintainable test code requires zero unnecessary code.
-Following stubbings are unnecessary (click to navigate to relevant line of code):
-  1. -> at com.enterprise.banking.service.SecurityServiceUnitTest.setUp(SecurityServiceUnitTest.java:56)
-  2. -> at com.enterprise.banking.service.SecurityServiceUnitTest.setUp(SecurityServiceUnitTest.java:57)
-  3. -> at com.enterprise.banking.service.SecurityServiceUnitTest.setUp(SecurityServiceUnitTest.java:58)
-  4. -> at com.enterprise.banking.service.SecurityServiceUnitTest.setUp(SecurityServiceUnitTest.java:62)
-Please remove unnecessary stubbings or use 'lenient' strictness. More info: javadoc for UnnecessaryStubbingException class.
-	at org.mockito.junit.jupiter.MockitoExtension.afterEach(MockitoExtension.java:192)
 	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
 	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
 
@@ -41,15 +26,15 @@ Expecting actual throwable to be an instance of:
 but was:
   com.enterprise.banking.exception.RateLimitException: Too many authentication attempts from IP: 127.0.0.1
 	at com.enterprise.banking.service.SecurityService.authenticate(SecurityService.java:56)
-	at com.enterprise.banking.service.SecurityServiceUnitTest.lambda$testMfaRequired$3(SecurityServiceUnitTest.java:116)
+	at com.enterprise.banking.service.SecurityServiceUnitTest.lambda$testMfaRequired$3(SecurityServiceUnitTest.java:117)
 	at org.assertj.core.api.ThrowableAssert.catchThrowable(ThrowableAssert.java:63)
 	...(73 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
-	at com.enterprise.banking.service.SecurityServiceUnitTest.testMfaRequired(SecurityServiceUnitTest.java:118)
+	at com.enterprise.banking.service.SecurityServiceUnitTest.testMfaRequired(SecurityServiceUnitTest.java:119)
 	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
 	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
 	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
 
-com.enterprise.banking.service.SecurityServiceUnitTest.testInvalidMfaCode -- Time elapsed: 0.003 s <<< FAILURE!
+com.enterprise.banking.service.SecurityServiceUnitTest.testInvalidMfaCode -- Time elapsed: 0.002 s <<< FAILURE!
 java.lang.AssertionError: 
 
 Expecting actual throwable to be an instance of:
@@ -68,12 +53,12 @@ but was:
 com.enterprise.banking.service.SecurityServiceUnitTest.testSuccessfulAuthentication -- Time elapsed: 0.002 s <<< ERROR!
 com.enterprise.banking.exception.RateLimitException: Too many authentication attempts from IP: 127.0.0.1
 	at com.enterprise.banking.service.SecurityService.authenticate(SecurityService.java:56)
-	at com.enterprise.banking.service.SecurityServiceUnitTest.testSuccessfulAuthentication(SecurityServiceUnitTest.java:74)
+	at com.enterprise.banking.service.SecurityServiceUnitTest.testSuccessfulAuthentication(SecurityServiceUnitTest.java:77)
 	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
 	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
 	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
 
-com.enterprise.banking.service.SecurityServiceUnitTest.testLockedAccount -- Time elapsed: 0.001 s <<< FAILURE!
+com.enterprise.banking.service.SecurityServiceUnitTest.testLockedAccount -- Time elapsed: 0.005 s <<< FAILURE!
 java.lang.AssertionError: 
 
 Expecting actual throwable to be an instance of:
@@ -81,15 +66,15 @@ Expecting actual throwable to be an instance of:
 but was:
   com.enterprise.banking.exception.RateLimitException: Too many authentication attempts from IP: 127.0.0.1
 	at com.enterprise.banking.service.SecurityService.authenticate(SecurityService.java:56)
-	at com.enterprise.banking.service.SecurityServiceUnitTest.lambda$testLockedAccount$2(SecurityServiceUnitTest.java:102)
+	at com.enterprise.banking.service.SecurityServiceUnitTest.lambda$testLockedAccount$2(SecurityServiceUnitTest.java:104)
 	at org.assertj.core.api.ThrowableAssert.catchThrowable(ThrowableAssert.java:63)
 	...(73 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
-	at com.enterprise.banking.service.SecurityServiceUnitTest.testLockedAccount(SecurityServiceUnitTest.java:104)
+	at com.enterprise.banking.service.SecurityServiceUnitTest.testLockedAccount(SecurityServiceUnitTest.java:106)
 	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
 	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
 	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
 
-com.enterprise.banking.service.SecurityServiceUnitTest.testSuspendedAccountCannotLogin -- Time elapsed: 0.002 s <<< FAILURE!
+com.enterprise.banking.service.SecurityServiceUnitTest.testSuspendedAccountCannotLogin -- Time elapsed: 0.001 s <<< FAILURE!
 java.lang.AssertionError: 
 
 Expecting actual throwable to be an instance of:
@@ -97,10 +82,10 @@ Expecting actual throwable to be an instance of:
 but was:
   com.enterprise.banking.exception.RateLimitException: Too many authentication attempts from IP: 127.0.0.1
 	at com.enterprise.banking.service.SecurityService.authenticate(SecurityService.java:56)
-	at com.enterprise.banking.service.SecurityServiceUnitTest.lambda$testSuspendedAccountCannotLogin$5(SecurityServiceUnitTest.java:144)
+	at com.enterprise.banking.service.SecurityServiceUnitTest.lambda$testSuspendedAccountCannotLogin$5(SecurityServiceUnitTest.java:143)
 	at org.assertj.core.api.ThrowableAssert.catchThrowable(ThrowableAssert.java:63)
 	...(73 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
-	at com.enterprise.banking.service.SecurityServiceUnitTest.testSuspendedAccountCannotLogin(SecurityServiceUnitTest.java:146)
+	at com.enterprise.banking.service.SecurityServiceUnitTest.testSuspendedAccountCannotLogin(SecurityServiceUnitTest.java:145)
 	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
 	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
 	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)

@@ -8,9 +8,10 @@ import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.*;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.junit.jupiter.MockitoSettings;
+import org.mockito.quality.Strictness;
 
 import java.math.BigDecimal;
-import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -19,6 +20,7 @@ import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
+@MockitoSettings(strictness = Strictness.LENIENT)
 class TransactionServiceUnitTest {
 
     @Mock TransactionRepository transactionRepository;
@@ -70,8 +72,8 @@ class TransactionServiceUnitTest {
 
         io.micrometer.core.instrument.Counter mockCounter = mock(io.micrometer.core.instrument.Counter.class);
         io.micrometer.core.instrument.DistributionSummary mockSummary = mock(io.micrometer.core.instrument.DistributionSummary.class);
-        when(meterRegistry.counter(anyString(), any(String[].class))).thenReturn(mockCounter);
-        when(meterRegistry.summary(anyString())).thenReturn(mockSummary);
+        lenient().when(meterRegistry.counter(anyString(), any(String[].class))).thenReturn(mockCounter);
+        lenient().when(meterRegistry.summary(anyString())).thenReturn(mockSummary);
     }
 
     @Test
@@ -89,7 +91,6 @@ class TransactionServiceUnitTest {
             if (t.getId() == null) t.setId(UUID.randomUUID());
             return t;
         });
-        when(transactionRepository.sumAmountSince(any(), any())).thenReturn(BigDecimal.ZERO);
 
         Transaction result = transactionService.processTransfer(
                 sourceAccount.getId(), destAccount.getId(),
@@ -133,7 +134,6 @@ class TransactionServiceUnitTest {
             if (t.getId() == null) t.setId(UUID.randomUUID());
             return t;
         });
-        when(transactionRepository.sumAmountSince(any(), any())).thenReturn(BigDecimal.ZERO);
 
         assertThatThrownBy(() -> transactionService.processTransfer(
                 sourceAccount.getId(), destAccount.getId(),

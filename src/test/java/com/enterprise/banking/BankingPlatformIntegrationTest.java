@@ -6,6 +6,8 @@ import com.enterprise.banking.service.*;
 import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,6 +23,9 @@ import static org.assertj.core.api.Assertions.*;
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 @Transactional
 class BankingPlatformIntegrationTest {
+
+    @MockBean KafkaTemplate<String, Object> kafkaTemplate;
+    @MockBean org.springframework.data.redis.core.RedisTemplate<String, String> redisTemplate;
 
     @Autowired UserService userService;
     @Autowired AccountService accountService;
@@ -49,7 +54,6 @@ class BankingPlatformIntegrationTest {
 
         complianceService.updateKycStatus(testUser.getId(), User.KycStatus.APPROVED, "Auto-approved for test");
         userService.updateStatus(testUser.getId(), User.UserStatus.ACTIVE);
-
         testUser = userRepository.findById(testUser.getId()).orElseThrow();
 
         checkingAccount = accountService.createAccount(
@@ -82,7 +86,6 @@ class BankingPlatformIntegrationTest {
         assertThat(checkingAccount.getAvailableBalance()).isEqualByComparingTo("5000.00");
         assertThat(checkingAccount.getStatus()).isEqualTo(Account.AccountStatus.ACTIVE);
         assertThat(checkingAccount.getCurrency()).isEqualTo("USD");
-
         assertThat(savingsAccount.getInterestRate()).isGreaterThan(BigDecimal.ZERO);
     }
 
@@ -105,23 +108,19 @@ class BankingPlatformIntegrationTest {
         Account updatedSavings = accountRepository.findById(savingsAccount.getId()).orElseThrow();
 
         BigDecimal expectedFee = transferAmount.multiply(new BigDecimal("0.001"));
-        BigDecimal expectedCheckingBalance = new BigDecimal("5000.00")
-                .subtract(transferAmount).subtract(expectedFee);
-        BigDecimal expectedSavingsBalance = new BigDecimal("10000.00").add(transferAmount);
-
-        assertThat(updatedChecking.getBalance()).isEqualByComparingTo(expectedCheckingBalance);
-        assertThat(updatedSavings.getBalance()).isEqualByComparingTo(expectedSavingsBalance);
+        assertThat(updatedChecking.getBalance())
+                .isEqualByComparingTo(new BigDecimal("5000.00").subtract(transferAmount).subtract(expectedFee));
+        assertThat(updatedSavings.getBalance())
+                .isEqualByComparingTo(new BigDecimal("10000.00").add(transferAmount));
     }
 
     @Test
     @Order(4)
     @DisplayName("Insufficient funds raises correct exception")
     void testInsufficientFunds() {
-        BigDecimal excessiveAmount = new BigDecimal("999999.00");
-
         assertThatThrownBy(() -> transactionService.processTransfer(
                 checkingAccount.getId(), savingsAccount.getId(),
-                excessiveAmount, "USD", "Should fail",
+                new BigDecimal("999999.00"), "USD", "Should fail",
                 Transaction.Channel.WEB, UUID.randomUUID().toString()))
                 .isInstanceOf(com.enterprise.banking.exception.InsufficientFundsException.class);
     }
@@ -162,7 +161,6 @@ class BankingPlatformIntegrationTest {
                 "Cash deposit", Transaction.Channel.BRANCH);
 
         assertThat(txn.getStatus()).isEqualTo(Transaction.TransactionStatus.COMPLETED);
-
         Account updated = accountRepository.findById(checkingAccount.getId()).orElseThrow();
         assertThat(updated.getBalance()).isEqualByComparingTo(balanceBefore.add(depositAmount));
     }
@@ -237,13 +235,13 @@ class BankingPlatformIntegrationTest {
         assertThat(entries.size() % 2).isEqualTo(0);
 
         BigDecimal totalDebits = entries.stream()
-                .filter(e -> e.getEntryType() == com.enterprise.banking.model.LedgerEntry.EntryType.DEBIT)
-                .map(com.enterprise.banking.model.LedgerEntry::getAmount)
+                .filter(e -> e.getEntryType() == LedgerEntry.EntryType.DEBIT)
+                .map(LedgerEntry::getAmount)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
         BigDecimal totalCredits = entries.stream()
-                .filter(e -> e.getEntryType() == com.enterprise.banking.model.LedgerEntry.EntryType.CREDIT)
-                .map(com.enterprise.banking.model.LedgerEntry::getAmount)
+                .filter(e -> e.getEntryType() == LedgerEntry.EntryType.CREDIT)
+                .map(LedgerEntry::getAmount)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
         assertThat(totalDebits).isEqualByComparingTo(totalCredits);
@@ -251,7 +249,7 @@ class BankingPlatformIntegrationTest {
 
     @Test
     @Order(11)
-    @DisplayName("Fraud detection returns a score")
+    @DisplayName("Fraud detection returns a score between 0 and 1")
     void testFraudDetection() {
         Transaction txn = Transaction.builder()
                 .referenceNumber(UUID.randomUUID().toString())
@@ -263,29 +261,27 @@ class BankingPlatformIntegrationTest {
                 .status(Transaction.TransactionStatus.PENDING)
                 .channel(Transaction.Channel.WEB)
                 .feeAmount(BigDecimal.ZERO)
+                .taxAmount(BigDecimal.ZERO)
+                .ledgerPosted(false)
+                .requiresApproval(false)
+                .complianceChecked(false)
+                .amlFlagged(false)
                 .build();
 
         txn = transactionRepository.save(txn);
         double score = fraudDetectionService.assess(txn, checkingAccount);
-
         assertThat(score).isBetween(0.0, 1.0);
     }
 
     @Test
     @Order(12)
-    @DisplayName("AML check flags large transactions")
+    @DisplayName("AML compliance check flags large transactions")
     void testAmlCheck() {
-        BigDecimal largeAmount = new BigDecimal("15000.00");
-
-        transactionService.processDeposit(checkingAccount.getId(), largeAmount,
+        Transaction txn = transactionService.processDeposit(
+                checkingAccount.getId(), new BigDecimal("15000.00"),
                 "USD", "Large deposit", Transaction.Channel.BRANCH);
 
-        Transaction latestDeposit = transactionRepository
-                .findByAccountIdAndDateRange(checkingAccount.getId(),
-                        java.time.Instant.now().minusSeconds(10),
-                        java.time.Instant.now())
-                .stream().findFirst().orElseThrow();
-
-        assertThat(latestDeposit.isComplianceChecked()).isTrue();
+        assertThat(txn.isComplianceChecked()).isTrue();
+        assertThat(txn.isAmlFlagged()).isTrue();
     }
 }

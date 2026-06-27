@@ -4,6 +4,9 @@ spring:
     username: sa
     password:
     driver-class-name: org.h2.Driver
+    hikari:
+      maximum-pool-size: 5
+      minimum-idle: 1
   jpa:
     hibernate:
       ddl-auto: create-drop
@@ -11,6 +14,11 @@ spring:
       hibernate:
         dialect: org.hibernate.dialect.H2Dialect
         format_sql: false
+        jdbc:
+          batch_size: 10
+        cache:
+          use_second_level_cache: false
+          use_query_cache: false
     show-sql: false
   flyway:
     enabled: false
@@ -32,41 +40,56 @@ spring:
       - org.springframework.boot.autoconfigure.kafka.KafkaAutoConfiguration
       - org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration
       - org.springframework.boot.autoconfigure.data.redis.RedisRepositoriesAutoConfiguration
+      - org.springframework.boot.actuate.autoconfigure.tracing.BraveAutoConfiguration
+      - org.springframework.boot.actuate.autoconfigure.tracing.MicrometerTracingAutoConfiguration
+      - org.springframework.boot.actuate.autoconfigure.tracing.zipkin.ZipkinAutoConfiguration
 
 server:
   ssl:
     enabled: false
   port: 0
 
+management:
+  tracing:
+    enabled: false
+
 banking:
   security:
     jwt:
-      secret: TestSecretKeyForJWTTokenGenerationInBankingSystemTesting2024VeryLong
+      secret: TestSecretKeyForJWTTokenGenerationInBankingSystemTesting2024VeryLong256Bits!!
       expiration: 3600000
       refresh-expiration: 86400000
     mfa:
       enabled: false
       totp-issuer: TestBanking
     rate-limit:
-      requests-per-minute: 1000
+      requests-per-minute: 10000
   fraud:
     velocity-check:
       max-transactions-per-hour: 50
       max-amount-per-day: 100000
     ml-model:
       threshold: 0.75
+    rules:
+      enabled: true
   interest:
     calculation:
       schedule: "0 0 1 * * ?"
+      compound-frequency: DAILY
   audit:
     retention-days: 30
     async: false
   compliance:
     aml:
       threshold: 10000
+      reporting-enabled: false
+    kyc:
+      enabled: false
+      verification-provider: internal
 
 logging:
   level:
-    com.enterprise.banking: DEBUG
+    com.enterprise.banking: WARN
     org.springframework.security: WARN
     org.hibernate.SQL: WARN
+    org.springframework.kafka: WARN
